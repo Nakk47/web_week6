@@ -1,35 +1,125 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Register Page</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body>
-    <form onsubmit="user(event)" >
-        <div>
-            <label for="username">FirstName: 
-                <input type="text" name="username" placeholder="INPUT YOUR USERNAME"><br><br>
-            </label>
-            <label for="password">Lastname: 
-                <input type="password" name="password" placeholder="INPUT YOUR PASSWORD"><br><br>
-            </label>
-            <input type="submit" name="" id="" value="submit">
-        </div>
-    </form>
+<body class="h-screen flex items-center justify-center bg-base-100">
+
+    <div>
+        <!-- Welcome Message -->
+        <h2 id="welcomeMessage" class="text-xl font-bold mb-4 text-center"></h2>
+
+        <!-- Register Form -->
+        <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
+            <legend class="fieldset-legend">Register</legend>
+
+            <label class="label">Username</label>
+            <input type="text" id="username" class="input" placeholder="Username" />
+
+            <label class="label">Email</label>
+            <input type="email" id="email" class="input" placeholder="Email" />
+
+            <label class="label">Password</label>
+            <input type="password" id="password" class="input" placeholder="Password" />
+
+            <button class="btn btn-neutral mt-4 w-full" onclick="register()">Register</button>
+        </fieldset>
+
+        <!-- User Data Display -->
+        <div id="userList" class="mt-6"></div>
+
+        <!-- Logout Button -->
+        <button class="btn btn-error mt-4 w-full" onclick="logout()">Logout</button>
+    </div>
+
     <script>
-function user(event){
-    event.preventDefault(); // stop page refresh
+        // Helper to read cookies
+        function getCookie(name) {
+            let cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                let c = cookies[i].trim();
+                if (c.indexOf(name + "=") === 0) {
+                    return c.substring((name + "=").length);
+                }
+            }
+            return "";
+        }
 
-    let username = document.getElementById("username").username;
-    let password = document.getElementById("password").password;
+        function register() {
+            let username = document.getElementById("username").value;
+            let email    = document.getElementById("email").value;
+            let password = document.getElementById("password").value;
 
-    // Store in cookie
-    document.cookie = "username=" + username + "; path=/";
-    document.cookie = "password=" + password + "; path=/";
+            if (username === "" || email === "" || password === "") {
+                alert("Please fill all fields");
+                return;
+            }
 
-    alert("User saved in cookie!");
-}
-</script>
+            let newUser = { username, email, password };
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            users.push(newUser);
+            localStorage.setItem("users", JSON.stringify(users));
+
+            alert("User registered successfully!");
+            displayUsers();
+        }
+
+        function displayUsers() {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            let userListDiv = document.getElementById("userList");
+            userListDiv.innerHTML = "";
+
+            users.forEach((user, index) => {
+                let userCard = document.createElement("div");
+                userCard.className = "stats shadow mb-4";
+
+                userCard.innerHTML = `
+                    <div class="stat place-items-center">
+                        <div class="stat-title">Username</div>
+                        <div class="stat-value">${user.username}</div>
+                        <div class="stat-desc">Stored from register</div>
+                    </div>
+                    <div class="stat place-items-center">
+                        <div class="stat-title">Email</div>
+                        <div class="stat-value text-secondary">${user.email}</div>
+                        <div class="stat-desc text-secondary">User email</div>
+                    </div>
+                    <div class="stat place-items-center">
+                        <div class="stat-title">Password</div>
+                        <div class="stat-value">${user.password}</div>
+                        <div class="stat-desc">⚠︎ For demo only</div>
+                    </div>
+                    <button class="btn btn-warning mt-2 w-full" onclick="deleteUser(${index})">Delete This User</button>
+                `;
+                userListDiv.appendChild(userCard);
+            });
+        }
+
+        function deleteUser(index) {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            users.splice(index, 1);
+            localStorage.setItem("users", JSON.stringify(users));
+            alert("User deleted!");
+            displayUsers();
+        }
+
+        function logout() {
+            localStorage.removeItem("users");
+            alert("Logged out! Redirecting to login page...");
+            window.location.href = "login.html";
+        }
+
+        // On page load: show welcome + users
+        window.onload = function() {
+            let username = getCookie("username");
+            if(username){
+                document.getElementById("welcomeMessage").innerText = "Welcome, " + username;
+            }
+            displayUsers();
+        }
+    </script>
+
 </body>
 </html>

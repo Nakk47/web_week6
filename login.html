@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Page</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="h-screen flex items-center justify-center bg-base-100">
+
+    <div>
+        <!-- Login Form -->
+        <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
+            <legend class="fieldset-legend">Login</legend>
+
+            <label class="label">Username</label>
+            <input type="text" id="username" class="input" placeholder="Username" />
+
+            <label class="label">Password</label>
+            <input type="password" id="password" class="input" placeholder="Password" />
+
+            <button class="btn btn-neutral mt-4 w-full" onclick="login()">Login</button>
+        </fieldset>
+
+        <!-- Display logged in user -->
+        <div id="showUser" class="mt-6 text-center text-lg font-bold"></div>
+
+        <!-- Logout Button -->
+        <button class="btn btn-error mt-4 w-full" onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+        function login() {
+            let username = document.getElementById("username").value;
+            let password = document.getElementById("password").value;
+
+            if(username === "" || password === ""){
+                alert("Please fill both fields");
+                return;
+            }
+
+            // Save to cookies
+            document.cookie = "username=" + encodeURIComponent(username) + "; path=/";
+            document.cookie = "password=" + encodeURIComponent(password) + "; path=/";
+
+            // Save to localStorage too (optional)
+            localStorage.setItem("loginUser", JSON.stringify({username, password}));
+
+            alert("Login successful!");
+            showUser();
+
+            // ✅ Redirect to register page after login
+            window.location.href = "register.html";
+        }
+
+        function getCookie(name) {
+            let cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                let c = cookies[i].trim();
+                if (c.indexOf(name + "=") === 0) {
+                    return c.substring((name + "=").length);
+                }
+            }
+            return "";
+        }
+
+        function showUser() {
+            let username = getCookie("username");
+            if(username){
+                document.getElementById("showUser").innerHTML = "Welcome, " + username;
+            } else {
+                document.getElementById("showUser").innerHTML = "No user logged in.";
+            }
+        }
+
+        function logout() {
+            // Clear cookies
+            document.cookie = "username=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC";
+            document.cookie = "password=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC";
+
+            // Clear localStorage
+            localStorage.removeItem("loginUser");
+
+            alert("Logged out!");
+            showUser();
+        }
+
+        // Show user on page load
+        window.onload = showUser;
+    </script>
+
+</body>
+</html>
