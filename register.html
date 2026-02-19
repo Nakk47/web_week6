@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form onsubmit="user(event)" >
+        <div>
+            <label for="username">FirstName: 
+                <input type="text" name="username" placeholder="INPUT YOUR USERNAME"><br><br>
+            </label>
+            <label for="password">Lastname: 
+                <input type="password" name="password" placeholder="INPUT YOUR PASSWORD"><br><br>
+            </label>
+            <input type="submit" name="" id="" value="submit">
+        </div>
+    </form>
+    <script>
+function user(event){
+    event.preventDefault(); // stop page refresh
+
+    let username = document.getElementById("username").username;
+    let password = document.getElementById("password").password;
+
+    // Store in cookie
+    document.cookie = "username=" + username + "; path=/";
+    document.cookie = "password=" + password + "; path=/";
+
+    alert("User saved in cookie!");
+}
+</script>
+</body>
+</html>
